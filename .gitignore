@@ -1,0 +1,9 @@
+node_modules/
+out/
+dist/
+*.log
+.DS_Store
+# Kişisel veri asla depoya girmez (varsayılan olarak Belgeler klasöründe durur)
+*.db
+*.db-wal
+*.db-shm

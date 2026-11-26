@@ -1,0 +1,513 @@
+<title>Ecza Dolabı Tasarım Seçici</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700&family=DM+Mono:wght@400;500&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap">
+<style>
+/* Yerleşim: solda seçenek grupları, sağda canlı önizleme (uygulama penceresinin ölçekli maketi). Dar ekranda alt alta. */
+:root {
+  --pg-bg: #f2f3f1;
+  --pg-surface: #ffffff;
+  --pg-surface2: #f7f8f6;
+  --pg-line: #dcdfdb;
+  --pg-fg: #15191c;
+  --pg-muted: #5b636a;
+  --pg-accent: #1f6f5c;
+  --pg-accent-soft: #dfeee9;
+  --pg-font: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+  --pg-mono: 'Red Hat Mono', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pg-bg: #111416; --pg-surface: #181c1f; --pg-surface2: #1d2226; --pg-line: #2b3237;
+    --pg-fg: #e6eaec; --pg-muted: #96a0a8; --pg-accent: #6fd0b4; --pg-accent-soft: #17302a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --pg-bg: #111416; --pg-surface: #181c1f; --pg-surface2: #1d2226; --pg-line: #2b3237;
+  --pg-fg: #e6eaec; --pg-muted: #96a0a8; --pg-accent: #6fd0b4; --pg-accent-soft: #17302a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--pg-bg); color: var(--pg-fg); font-family: var(--pg-font); font-size: 14px; line-height: 1.45; }
+.page { padding-block: 24px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+header.top h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+header.top p { margin: 4px 0 0; color: var(--pg-muted); max-width: 70ch; }
+.code-box { display: flex; align-items: center; gap: 10px; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 10px; padding: 8px 8px 8px 14px; min-width: 0; }
+.code-box .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pg-muted); }
+.code-box code { font-family: var(--pg-mono); font-size: 15px; font-weight: 500; white-space: nowrap; overflow-x: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
+.btn { border: 1px solid var(--pg-line); background: var(--pg-surface2); border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 13px; }
+.btn.primary { background: var(--pg-accent); border-color: var(--pg-accent); color: var(--pg-surface); }
+
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.controls { display: flex; flex-direction: column; gap: 16px; }
+.group { background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.group h2 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pg-muted); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.opts.one { grid-template-columns: 1fr; }
+.opts.three { grid-template-columns: 1fr 1fr 1fr; }
+.opt { text-align: left; border: 1px solid var(--pg-line); background: var(--pg-surface2); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.opt[aria-pressed="true"] { border-color: var(--pg-accent); background: var(--pg-accent-soft); box-shadow: inset 0 0 0 1px var(--pg-accent); }
+.opt .oc { font-family: var(--pg-mono); font-size: 11px; color: var(--pg-muted); }
+.opt .on { font-weight: 600; font-size: 13px; }
+.opt .od { font-size: 11.5px; color: var(--pg-muted); line-height: 1.35; }
+.sw { display: flex; gap: 3px; margin-top: 2px; }
+.sw i { width: 16px; height: 10px; border-radius: 3px; border: 1px solid rgba(127,127,127,.25); }
+.fontprev { font-size: 15px; line-height: 1.2; }
+.seg { display: inline-flex; border: 1px solid var(--pg-line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--pg-surface2); padding: 5px 12px; font-size: 12.5px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--pg-accent); color: var(--pg-surface); }
+
+.preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.preview-bar .note { color: var(--pg-muted); font-size: 12.5px; }
+.stage { width: 100%; overflow: hidden; }
+.stage-inner { transform-origin: 0 0; width: 1240px; }
+.legend { color: var(--pg-muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.legend b { color: var(--pg-fg); font-weight: 600; }
+
+/* ---------------- Uygulama maketi (renkler .app üzerindeki değişkenlerden gelir) ---------------- */
+.app {
+  width: 1240px; height: 760px; background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: var(--fs);
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,.18);
+}
+.app * { box-sizing: border-box; }
+.app .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tb { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; background: var(--nav); color: var(--nav-fg); padding: 0 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.tb .wc { display: flex; height: 100%; }
+.tb .wc span { width: 44px; display: grid; place-items: center; opacity: .7; font-weight: 400; }
+.body { flex: 1; min-height: 0; display: grid; }
+.y1 .body { grid-template-columns: 60px minmax(0,1fr) 380px; }
+.y2 .body { grid-template-rows: 48px minmax(0,1fr); position: relative; }
+.y3 .body { grid-template-columns: 220px minmax(0,1fr) 360px; }
+
+.rail { background: var(--nav); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; }
+.rail .ri { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; color: var(--nav-muted); }
+.rail .ri.on { background: var(--nav-active); color: var(--nav-active-fg); }
+.rail .sp { flex: 1; }
+.app svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.topnav { background: var(--nav); color: var(--nav-fg); display: flex; align-items: center; gap: 4px; padding: 0 14px; }
+.topnav .tn { padding: 7px 14px; border-radius: var(--r-sm); color: var(--nav-muted); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.topnav .tn.on { background: var(--nav-active); color: var(--nav-active-fg); }
+.topnav .sp { flex: 1; }
+
+.side { background: var(--nav); color: var(--nav-fg); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.side .brand { font-family: var(--font-head); font-weight: 700; font-size: 16px; padding: 2px 10px 14px; display: flex; align-items: center; gap: 8px; color: var(--nav-fg); }
+.side .sh { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--nav-muted); padding: 14px 10px 6px; }
+.side .si { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--r-xs); color: var(--nav-fg); }
+.side .si .n { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--nav-muted); }
+.side .si.on { background: var(--nav-active); color: var(--nav-active-fg); }
+.side .si.on .n { color: var(--nav-active-fg); }
+.side .si.lv2 { padding-left: 30px; }
+
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--pad); gap: var(--gap); overflow: hidden; }
+.y2 .main { padding-right: 440px; }
+.mh { display: flex; align-items: center; gap: 10px; }
+.mh h1 { margin: 0; font-family: var(--font-head); font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.01em; }
+.mh .cnt { color: var(--muted); font-family: var(--font-mono); font-size: var(--fs-sm); }
+.mh .sp { flex: 1; }
+.search { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 10px; color: var(--muted); width: 380px; }
+.search .k { margin-left: auto; font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
+.abtn { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: var(--accent-fg); border-radius: var(--r-sm); padding: 7px 12px; font-weight: 600; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; }
+.chip .n { font-family: var(--font-mono); font-size: 11px; }
+.chip.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+.k-sharp .chip { border-radius: var(--r-xs); }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.stat .v { font-family: var(--font-head); font-size: 26px; font-weight: 700; line-height: 1.1; }
+.stat .l { color: var(--muted); font-size: var(--fs-sm); }
+.stat.bad .v { color: var(--bad); } .stat.soon .v { color: var(--soon); } .stat.use .v { color: var(--accent); }
+
+.list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+.row { display: grid; grid-template-columns: minmax(0,1fr) 190px 110px 150px; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--row-pad) 14px; position: relative; }
+.row.sel { border-color: var(--accent-line); background: var(--surface2); box-shadow: inset 3px 0 0 var(--accent); }
+.y3 .row { grid-template-columns: minmax(0,1fr) 150px 100px 140px; }
+.rn { font-weight: 600; font-size: var(--fs-md); display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rq { font-family: var(--font-mono); font-size: var(--fs-sm); text-align: right; }
+.st { justify-self: end; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.k-sharp .st { border-radius: var(--r-xs); }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st.ok { color: var(--ok); background: var(--ok-soft); }
+.st.warn { color: var(--warn); background: var(--warn-soft); }
+.st.soon { color: var(--soon); background: var(--soon-soft); }
+.st.bad { color: var(--bad); background: var(--bad-soft); }
+.use { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 999px; flex: none; }
+.k-sharp .use { border-radius: var(--r-xs); }
+
+.tbl { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.tbl table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; padding: 8px 12px; background: var(--surface2); border-bottom: 1px solid var(--line); }
+.tbl td { padding: calc(var(--row-pad) - 3px) 12px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbl tr.sel td { background: var(--accent-soft); }
+.tbl tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.tbl td.r { text-align: right; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: var(--gap); align-content: start; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; }
+.tile .strip { height: 5px; }
+.tile .strip.ok { background: var(--ok); } .tile .strip.warn { background: var(--warn); } .tile .strip.soon { background: var(--soon); } .tile .strip.bad { background: var(--bad); }
+.tile .tin { padding: calc(var(--row-pad) + 1px) 12px; display: flex; flex-direction: column; gap: 4px; }
+.tile .big { font-family: var(--font-mono); font-size: 20px; font-weight: 500; }
+.tile .big.ok { color: var(--fg); } .tile .big.warn { color: var(--warn); } .tile .big.soon { color: var(--soon); } .tile .big.bad { color: var(--bad); }
+.tile.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tile .foot { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--fs-sm); gap: 8px; }
+
+.detail { background: var(--surface); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.y2 .detail { position: absolute; right: 0; top: 48px; bottom: 0; width: 430px; border-left: 1px solid var(--line-strong); box-shadow: -20px 0 50px rgba(0,0,0,.22); }
+.dh { padding: var(--pad) var(--pad) 10px; display: flex; flex-direction: column; gap: 6px; }
+.dh .dn { font-family: var(--font-head); font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; }
+.dh .ds { color: var(--muted); font-size: var(--fs-sm); }
+.dh .dc { display: flex; gap: 6px; flex-wrap: wrap; }
+.dh .dact { display: flex; gap: 6px; margin-top: 4px; }
+.gbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface2); border-radius: var(--r-sm); padding: 5px 10px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg); }
+.gbtn.acc { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.tabs { display: flex; gap: 2px; padding: 0 var(--pad); border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: none; padding: 8px 10px; font-weight: 600; font-size: var(--fs-sm); color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: var(--font-ui); }
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs button .n { font-family: var(--font-mono); font-size: 10.5px; margin-left: 4px; opacity: .8; }
+.dbody { flex: 1; min-height: 0; overflow: auto; padding: var(--pad); display: flex; flex-direction: column; gap: 16px; }
+.sec h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.kv { display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 6px 12px; font-size: var(--fs-sm); }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.lot { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 9px 11px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; background: var(--surface2); margin-bottom: 6px; }
+.lot .lt { font-weight: 600; font-size: var(--fs-sm); }
+.lot .lm { color: var(--muted); font-size: 11.5px; grid-column: 1 / -1; }
+.bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 3px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.doc { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 11px; display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 2px 10px; align-items: center; margin-bottom: 6px; background: var(--surface2); }
+.doc .ic { grid-row: span 2; width: 34px; height: 40px; border-radius: 5px; border: 1px solid var(--line-strong); display: grid; place-items: end center; padding-bottom: 4px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; color: var(--accent); background: var(--surface); }
+.doc .t { font-weight: 600; font-size: var(--fs-sm); }
+.doc .m { color: var(--muted); font-size: 11.5px; grid-column: 2 / 4; }
+.hit { border-left: 2px solid var(--accent-line); padding: 4px 10px; font-size: var(--fs-sm); color: var(--muted); }
+.hit mark { background: var(--accent-soft); color: var(--accent); padding: 0 2px; border-radius: 3px; }
+.tl { display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-sm); }
+.tl div { display: grid; grid-template-columns: 82px minmax(0,1fr); gap: 10px; }
+.tl .d { color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
+.disc { border-top: 1px solid var(--line); padding: 8px var(--pad); font-size: 11px; color: var(--faint); display: flex; gap: 6px; align-items: center; }
+.disc svg { width: 14px; height: 14px; }
+.sample { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font-size: 11px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 2px 10px; pointer-events: none; }
+.y2 .sample { left: calc((100% - 430px) / 2); }
+@media (prefers-reduced-motion: no-preference) { .opt, .seg button { transition: background .12s, border-color .12s; } }
+</style>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>Ecza Dolabı · tasarım seçici</h1>
+      <p>Soldan seçenekleri değiştir, sağdaki önizleme anında güncellenir. Satırlara ve detay sekmelerine tıklayabilirsin. Beğendiğin birleşimin kodunu bana yaz ya da kopyala.</p>
+    </div>
+    <div class="code-box">
+      <span class="lbl">Seçimin</span>
+      <code id="code">—</code>
+      <button class="btn primary" id="copy" type="button">Kopyala</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="controls" id="controls"></div>
+    <div class="preview">
+      <div class="preview-bar">
+        <div class="seg" id="themeSeg">
+          <button type="button" data-th="dark" aria-pressed="true">Koyu</button>
+          <button type="button" data-th="light" aria-pressed="false">Açık</button>
+        </div>
+        <button class="btn" id="envanter" type="button">Envanter uygulamasının görünümünü yükle</button>
+      </div>
+      <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><div id="app"></div></div></div>
+      <div class="legend">
+        <span><b>SKT renkleri:</b> yeşil &gt; 90 gün</span><span>sarı ≤ 90 gün</span><span>turuncu ≤ 30 gün</span><span>kırmızı süresi geçmiş</span><span>(eşikler ayarlardan değişecek)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---------------------------------------------------------------- seçenekler
+  const SEM = {
+    dark:  { ok: '#5fd394', warn: '#e9c255', soon: '#f39a5b', bad: '#f0807a', okS: 'rgba(95,211,148,.12)', warnS: 'rgba(233,194,85,.13)', soonS: 'rgba(243,154,91,.14)', badS: 'rgba(240,128,122,.14)' },
+    light: { ok: '#1f7a49', warn: '#8a6000', soon: '#b2500c', bad: '#b3363a', okS: '#e1f2e8', warnS: '#f7eccd', soonS: '#fbe4d3', badS: '#f9dfdf' }
+  };
+  const PALETTES = {
+    P1: { name: 'Eczane Yeşili', desc: 'Eczane tabelasındaki yeşil haç. Sakin, sağlık çağrışımlı.',
+      dark:  { bg:'#0c1311', surface:'#121b18', surface2:'#17231f', line:'#22322c', lineStrong:'#2f443c', fg:'#e2ece8', muted:'#8aa197', faint:'#5f7469', accent:'#3ccf91', accentFg:'#04140d', accentSoft:'#10291f', accentLine:'#1f5a42', nav:'#08100d', navFg:'#c8d8d1', navMuted:'#5f786d', navActive:'#13261e', navActiveFg:'#3ccf91' },
+      light: { bg:'#eef3f1', surface:'#ffffff', surface2:'#f5f9f7', line:'#d6e1dc', lineStrong:'#bfcfc8', fg:'#13201b', muted:'#566a62', faint:'#8a9b94', accent:'#0d8156', accentFg:'#ffffff', accentSoft:'#dcefe6', accentLine:'#9fd0ba', nav:'#123227', navFg:'#d3e4dc', navMuted:'#7fa094', navActive:'#1d4436', navActiveFg:'#6fe3b0' } },
+    P2: { name: 'Blister', desc: 'İlaç folyosunun alüminyum grisi, mavi vurgu. Açık temada gümüş kenar çubuğu.',
+      dark:  { bg:'#101216', surface:'#171a20', surface2:'#1d2129', line:'#2a303a', lineStrong:'#39414e', fg:'#e4e7ec', muted:'#959cab', faint:'#666e7c', accent:'#6ea8ff', accentFg:'#061226', accentSoft:'#172640', accentLine:'#2d4a7a', nav:'#0b0d11', navFg:'#cfd5de', navMuted:'#68707e', navActive:'#1b2433', navActiveFg:'#8cbcff' },
+      light: { bg:'#e9ebee', surface:'#fafbfc', surface2:'#f1f3f5', line:'#d3d7dd', lineStrong:'#bcc2cb', fg:'#181c22', muted:'#5d6470', faint:'#8d94a0', accent:'#2860c9', accentFg:'#ffffff', accentSoft:'#dfe8f8', accentLine:'#a9c1ee', nav:'#cdd2d9', navFg:'#262b33', navMuted:'#68707d', navActive:'#b6bdc8', navActiveFg:'#16418f' } },
+    P3: { name: 'Osiloskop', desc: 'Elektronik Envanter uygulamasının paleti. İki uygulama kardeş gibi görünür.',
+      dark:  { bg:'#0b0f15', surface:'#111821', surface2:'#16202b', line:'#233040', lineStrong:'#2f3f52', fg:'#dde6ef', muted:'#8494a6', faint:'#5d6b7c', accent:'#39d4e8', accentFg:'#031016', accentSoft:'#0f2f38', accentLine:'#1f5a66', nav:'#080b10', navFg:'#c9d4df', navMuted:'#66778a', navActive:'#142231', navActiveFg:'#39d4e8' },
+      light: { bg:'#eef1f4', surface:'#ffffff', surface2:'#f5f7f9', line:'#d9dfe6', lineStrong:'#c4ccd6', fg:'#141b24', muted:'#5c6877', faint:'#8a95a3', accent:'#00839a', accentFg:'#ffffff', accentSoft:'#d8eff3', accentLine:'#9fd3dc', nav:'#1a2330', navFg:'#d5dde7', navMuted:'#7f8d9e', navActive:'#243246', navActiveFg:'#5fe0f0' } },
+    P4: { name: 'Amber Şişe', desc: 'Kahverengi şurup şişesinin kehribar tonu. Sıcak, gece kullanımında yormaz.',
+      dark:  { bg:'#110f0c', surface:'#1a1612', surface2:'#211c17', line:'#332b22', lineStrong:'#45392c', fg:'#efe6da', muted:'#a8998a', faint:'#746757', accent:'#f0a43a', accentFg:'#1d1203', accentSoft:'#33240f', accentLine:'#6a4a1b', nav:'#0c0a08', navFg:'#dccfbf', navMuted:'#7a6b5a', navActive:'#2a1f12', navActiveFg:'#f4b358' },
+      light: { bg:'#f0eeeb', surface:'#ffffff', surface2:'#f7f5f2', line:'#e0d9cf', lineStrong:'#cfc5b7', fg:'#221a12', muted:'#6c604f', faint:'#9b8f80', accent:'#a85d07', accentFg:'#ffffff', accentSoft:'#f6e6d0', accentLine:'#e0bb88', nav:'#3a2a18', navFg:'#ecdcc6', navMuted:'#a48d70', navActive:'#523c22', navActiveFg:'#f6b863' } },
+    P5: { name: 'Prospektüs', desc: 'Kâğıt beyazı ve mürekkep mavisi. Açık tema öncelikli, belge okuma hissi.',
+      dark:  { bg:'#121417', surface:'#1a1d21', surface2:'#202429', line:'#2e333a', lineStrong:'#3d434c', fg:'#e8e9e6', muted:'#9aa0a8', faint:'#6b717a', accent:'#8fb0ff', accentFg:'#0b1530', accentSoft:'#1f2a44', accentLine:'#3a4f80', nav:'#16191c', navFg:'#d0d4da', navMuted:'#6f7680', navActive:'#232c3d', navActiveFg:'#a9c2ff' },
+      light: { bg:'#f3f4f1', surface:'#ffffff', surface2:'#f8f8f6', line:'#dcded8', lineStrong:'#c6c9c2', fg:'#111418', muted:'#5b6169', faint:'#8e939a', accent:'#1d3f8f', accentFg:'#ffffff', accentSoft:'#e3e9f6', accentLine:'#aebfe5', nav:'#ffffff', navFg:'#2a2f36', navMuted:'#80868e', navActive:'#e3e9f6', navActiveFg:'#1d3f8f' } },
+    P6: { name: 'Kapsül', desc: 'İki renkli kapsülden mürdüm vurgu. SKT kırmızısından ayrışacak kadar pembe-mor.',
+      dark:  { bg:'#121013', surface:'#1b181c', surface2:'#221e23', line:'#342d35', lineStrong:'#463d48', fg:'#f0e9ee', muted:'#a3969f', faint:'#726770', accent:'#e67bc0', accentFg:'#2a0620', accentSoft:'#3a1a31', accentLine:'#74376a', nav:'#0d0b0e', navFg:'#ddd1da', navMuted:'#76697a', navActive:'#2c1a29', navActiveFg:'#f08fcd' },
+      light: { bg:'#f2f0f2', surface:'#ffffff', surface2:'#f8f6f8', line:'#e1dae0', lineStrong:'#cdc3cc', fg:'#1e151c', muted:'#695d67', faint:'#9a8f98', accent:'#a62a7c', accentFg:'#ffffff', accentSoft:'#f7e1ef', accentLine:'#e1a7cd', nav:'#ffffff', navFg:'#3a2c37', navMuted:'#8d808a', navActive:'#f7e1ef', navActiveFg:'#a62a7c' } }
+  };
+  const FONTS = {
+    'F-A': { name: 'Geist + Geist Mono', desc: 'Envanter uygulamasındaki. Modern, sıkı.', ui: "'Geist', 'Segoe UI', sans-serif", head: "'Geist', 'Segoe UI', sans-serif", mono: "'Geist Mono', Consolas, monospace" },
+    'F-B': { name: 'IBM Plex Sans + Mono', desc: 'Teknik ve kurumsal, rakamlar net.', ui: "'IBM Plex Sans', 'Segoe UI', sans-serif", head: "'IBM Plex Sans', 'Segoe UI', sans-serif", mono: "'IBM Plex Mono', Consolas, monospace" },
+    'F-C': { name: 'Manrope + JetBrains Mono', desc: 'Yumuşak, yuvarlak hatlı.', ui: "'Manrope', 'Segoe UI', sans-serif", head: "'Manrope', 'Segoe UI', sans-serif", mono: "'JetBrains Mono', Consolas, monospace" },
+    'F-D': { name: 'Atkinson Hyperlegible', desc: 'Az gören okurlar için tasarlandı; 1/l/I ve 0/O karışmaz. Lot ve SKT için iyi.', ui: "'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif", head: "'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif", mono: "'Atkinson Hyperlegible Mono', Consolas, monospace" },
+    'F-E': { name: 'Public Sans + Red Hat Mono', desc: 'Sade, resmi form havası.', ui: "'Public Sans', 'Segoe UI', sans-serif", head: "'Public Sans', 'Segoe UI', sans-serif", mono: "'Red Hat Mono', Consolas, monospace" },
+    'F-F': { name: 'Bricolage + Instrument', desc: 'Başlıklar karakterli, metin sakin, DM Mono rakamlar.', ui: "'Instrument Sans', 'Segoe UI', sans-serif", head: "'Bricolage Grotesque', 'Segoe UI', sans-serif", mono: "'DM Mono', Consolas, monospace" }
+  };
+  const LAYOUTS = {
+    Y1: { name: 'İkon şeridi + sağ panel', desc: 'Envanterdeki gibi: solda ikonlar, ortada liste, sağda sabit detay.' },
+    Y2: { name: 'Üst sekmeler + çekmece', desc: 'Üstte yazılı sekmeler, liste geniş; detay sağdan kayan çekmecede açılır.' },
+    Y3: { name: 'Yazılı kenar çubuğu + özet', desc: 'Solda sayılarla filtreler ve konum ağacı, listenin üstünde durum kutucukları.' }
+  };
+  const LISTS = {
+    L1: { name: 'Satır kartları', desc: 'Envanterdeki gibi; her ilaç ayrı kart.' },
+    L2: { name: 'Tablo', desc: 'Sık, sütunlu; çok ilaçta hızlı tarama.' },
+    L3: { name: 'Kutucuklar', desc: 'İlaç kutusu gibi; SKT büyük yazılır.' }
+  };
+  const CORNERS = { K1: { name: 'Keskin', r: [5, 4, 3] }, K2: { name: 'Yumuşak', r: [12, 9, 6] }, K3: { name: 'Yuvarlak', r: [18, 13, 9] } };
+  const DENS = { D1: { name: 'Rahat', fs: 13.5, row: 11, pad: 16, gap: 12 }, D2: { name: 'Sık', fs: 12.5, row: 7, pad: 12, gap: 8 } };
+  const DETAILS = { S1: { name: 'Sekmeli', desc: 'Bilgi · Kutular · Prospektüs · Geçmiş' }, S2: { name: 'Tek sayfa', desc: 'Tüm bölümler alt alta, kaydırarak.' } };
+
+  // ---------------------------------------------------------------- örnek veri (maket; gerçek kayıt değil)
+  const TODAY = new Date('2026-11-26T00:00:00');
+  const MEDS = [
+    { name: 'Parol 500 mg tablet', ingr: 'parasetamol', form: 'Tablet', pack: 20, unit: 'tb', loc: 'Banyo dolabı › Üst raf', cat: 'Ağrı kesici / ateş düşürücü', holder: 'Atabay Kimya', gtin: '8690000000000 (örnek)',
+      lots: [{ lot: 'PRL2411', skt: '2027-08-31', boxes: 1 }, { lot: 'PRL2307', skt: '2027-03-31', boxes: 0, open: { left: 7, at: '2026-10-02' } }],
+      docs: true, hist: [['26.11.2026', 'Claude içe aktarma ile eklendi'], ['26.11.2026', 'KT ve KÜB TİTCK’den indirildi'], ['02.10.2026', 'PRL2307 kutusu açıldı'], ['18.09.2026', '1 kutu eklendi (eczane fişi)']] },
+    { name: 'Majezik 100 mg film tablet', ingr: 'flurbiprofen', form: 'Film tablet', pack: 15, unit: 'tb', loc: 'Banyo dolabı › Üst raf', cat: 'Ağrı kesici',
+      lots: [{ lot: 'MJ5521', skt: '2026-12-15', boxes: 1 }], docs: true },
+    { name: 'Augmentin-BID 1000 mg', ingr: 'amoksisilin, klavulanik asit', form: 'Film tablet', pack: 10, unit: 'tb', loc: 'Mutfak › İlaç kutusu', cat: 'Antibiyotik', rx: true,
+      lots: [{ lot: 'AG0912', skt: '2026-10-31', boxes: 0, open: { left: 4, at: '2026-06-10' } }], docs: true },
+    { name: 'Coraspin 100 mg', ingr: 'asetilsalisilik asit', form: 'Enterik tablet', pack: 30, unit: 'tb', loc: 'Mutfak › İlaç kutusu', cat: 'Kalp-damar', use: { since: '03/2025', why: 'Kardiyolog önerisi' },
+      lots: [{ lot: 'CR7781', skt: '2027-11-30', boxes: 2 }, { lot: 'CR6610', skt: '2027-05-31', boxes: 0, open: { left: 12, at: '2026-11-11' } }], docs: true },
+    { name: 'Euthyrox 50 mcg', ingr: 'levotiroksin sodyum', form: 'Tablet', pack: 50, unit: 'tb', loc: 'Yatak odası › Komodin', cat: 'Hormon', use: { since: '06/2024', why: 'Tiroid' },
+      lots: [{ lot: 'EU3302', skt: '2027-01-31', boxes: 1, open: { left: 31, at: '2026-10-27' } }], docs: true },
+    { name: 'Arveles 25 mg film tablet', ingr: 'deksketoprofen', form: 'Film tablet', pack: 20, unit: 'tb', loc: 'Banyo dolabı › Alt raf', cat: 'Ağrı kesici',
+      lots: [{ lot: 'AR1180', skt: '2027-02-14', boxes: 1 }], docs: true },
+    { name: 'Fucidin %2 krem', ingr: 'fusidik asit', form: 'Krem', pack: 15, unit: 'g', loc: 'Banyo dolabı › Alt raf', cat: 'Cilt',
+      lots: [{ lot: 'FC0420', skt: '2028-05-31', boxes: 0, open: { left: 9, at: '2026-10-20', days: 28 } }], docs: false },
+    { name: 'Ventolin inhaler 100 mcg', ingr: 'salbutamol', form: 'İnhaler', pack: 200, unit: 'doz', loc: 'Sırt çantası', cat: 'Solunum',
+      lots: [{ lot: 'VN2207', skt: '2027-06-30', boxes: 1 }], docs: true },
+    { name: 'Tantum Verde gargara', ingr: 'benzidamin hidroklorür', form: 'Gargara', pack: 120, unit: 'ml', loc: 'Banyo dolabı › Üst raf', cat: 'Ağız-boğaz',
+      lots: [{ lot: 'TV9034', skt: '2027-09-30', boxes: 0, open: { left: 70, at: '2026-11-10' } }], docs: false }
+  ];
+
+  const dayDiff = (iso) => Math.round((new Date(iso + 'T00:00:00') - TODAY) / 86400000);
+  const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const my = (iso) => iso.slice(5, 7) + '/' + iso.slice(0, 4);
+  const trDate = (iso) => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
+  function lotEnd(l) {
+    let end = l.skt, why = 'skt';
+    if (l.open && l.open.days) { const o = addDays(l.open.at, l.open.days); if (o < end) { end = o; why = 'open'; } }
+    return { end, why };
+  }
+  function cls(d) { return d < 0 ? 'bad' : d <= 30 ? 'soon' : d <= 90 ? 'warn' : 'ok'; }
+  function lotStatus(l) {
+    const { end, why } = lotEnd(l); const d = dayDiff(end); const c = cls(d);
+    let text = c === 'ok' ? 'SKT ' + my(l.skt) : c === 'bad' ? (why === 'open' ? 'Açıldıktan sonra süre doldu' : 'Süresi geçti') : d + ' gün kaldı';
+    return { c, d, text, end, why };
+  }
+  function medStatus(m) {
+    const active = m.lots.filter((l) => l.boxes > 0 || l.open);
+    return active.map(lotStatus).sort((a, b) => a.d - b.d)[0];
+  }
+  function stockText(m) {
+    const boxes = m.lots.reduce((s, l) => s + l.boxes, 0);
+    const open = m.lots.find((l) => l.open);
+    const parts = [];
+    if (boxes) parts.push(boxes + ' kutu');
+    if (open) parts.push(open.open.left + ' ' + m.unit + ' açık');
+    return parts.join(' + ') || '—';
+  }
+
+  // ---------------------------------------------------------------- durum
+  const DEFAULT = { p: 'P1', f: 'F-D', y: 'Y1', l: 'L1', k: 'K2', d: 'D1', s: 'S1', th: 'dark', sel: 0, tab: 'kutular' };
+  let S = { ...DEFAULT };
+  try { const saved = JSON.parse(localStorage.getItem('ecza-tasarim') || 'null'); if (saved) S = { ...S, ...saved }; } catch (e) {}
+  const save = () => { try { localStorage.setItem('ecza-tasarim', JSON.stringify(S)); } catch (e) {} };
+
+  const I = {
+    pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    doc: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    dl: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'
+  };
+  const ic = (n) => '<svg viewBox="0 0 24 24">' + I[n] + '</svg>';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------------------------------------------------------------- kontrol paneli
+  function optBtn(group, key, inner, extraCls) {
+    return '<button type="button" class="opt' + (extraCls || '') + '" data-g="' + group + '" data-v="' + key + '" aria-pressed="' + (S[group] === key) + '">' + inner + '</button>';
+  }
+  function renderControls() {
+    const pal = Object.entries(PALETTES).map(([k, p]) => {
+      const t = p[S.th];
+      const sw = [t.bg, t.surface, t.nav, t.accent].map((c) => '<i style="background:' + c + '"></i>').join('');
+      return optBtn('p', k, '<span class="oc">' + k + '</span><span class="on">' + p.name + '</span><span class="sw">' + sw + '</span><span class="od">' + p.desc + '</span>');
+    }).join('');
+    const fonts = Object.entries(FONTS).map(([k, f]) =>
+      optBtn('f', k, '<span class="oc">' + k + '</span><span class="on fontprev" style="font-family:' + f.head + '">Parol 500 mg</span><span class="oc" style="font-family:' + f.mono + ';font-size:12px">SKT 08/2027 · Lot PRL2411</span><span class="od" style="font-family:' + f.ui + '">' + f.name + '. ' + f.desc + '</span>')).join('');
+    const simple = (g, obj) => Object.entries(obj).map(([k, o]) => optBtn(g, k, '<span class="oc">' + k + '</span><span class="on">' + o.name + '</span>' + (o.desc ? '<span class="od">' + o.desc + '</span>' : ''))).join('');
+    document.getElementById('controls').innerHTML =
+      '<section class="group"><h2><span>Renk paleti</span><span>P1–P6</span></h2><div class="opts">' + pal + '</div></section>' +
+      '<section class="group"><h2><span>Yazı tipi</span><span>F-A–F-F</span></h2><div class="opts">' + fonts + '</div></section>' +
+      '<section class="group"><h2><span>Yerleşim</span><span>Y1–Y3</span></h2><div class="opts one">' + simple('y', LAYOUTS) + '</div></section>' +
+      '<section class="group"><h2><span>Liste stili</span><span>L1–L3</span></h2><div class="opts one">' + simple('l', LISTS) + '</div></section>' +
+      '<section class="group"><h2><span>Detay paneli</span><span>S1–S2</span></h2><div class="opts">' + simple('s', DETAILS) + '</div></section>' +
+      '<section class="group"><h2><span>Köşeler</span><span>K1–K3</span></h2><div class="opts three">' + simple('k', CORNERS) + '</div></section>' +
+      '<section class="group"><h2><span>Yoğunluk</span><span>D1–D2</span></h2><div class="opts">' + simple('d', DENS) + '</div></section>';
+  }
+
+  // ---------------------------------------------------------------- maket
+  function chipsHTML() {
+    const n = { all: MEDS.length, use: MEDS.filter((m) => m.use).length, soon: 0, bad: 0, open: MEDS.filter((m) => m.lots.some((l) => l.open)).length };
+    MEDS.forEach((m) => { const s = medStatus(m); if (s.c === 'bad') n.bad++; else if (s.c === 'soon' || s.c === 'warn') n.soon++; });
+    return '<div class="chips"><span class="chip on">Tümü <span class="n">' + n.all + '</span></span><span class="chip">Kullanıyorum <span class="n">' + n.use + '</span></span><span class="chip">90 gün içinde <span class="n">' + n.soon + '</span></span><span class="chip">Süresi geçmiş <span class="n">' + n.bad + '</span></span><span class="chip">Açık kutu <span class="n">' + n.open + '</span></span></div>';
+  }
+  function listHTML() {
+    if (S.l === 'L2') {
+      const rows = MEDS.map((m, i) => { const s = medStatus(m);
+        return '<tr data-sel="' + i + '" class="' + (S.sel === i ? 'sel' : '') + '"><td><b>' + esc(m.name) + '</b>' + (m.use ? ' <span class="use">Kullanıyorum</span>' : '') + '</td><td>' + esc(m.ingr) + '</td><td>' + esc(m.loc) + '</td><td class="r mono">' + stockText(m) + '</td><td class="r"><span class="st ' + s.c + '">' + s.text + '</span></td></tr>'; }).join('');
+      return '<div class="tbl list" style="flex:none"><table><colgroup><col style="width:30%"><col style="width:22%"><col style="width:20%"><col style="width:12%"><col style="width:16%"></colgroup><thead><tr><th>İlaç</th><th>Etkin madde</th><th>Konum</th><th style="text-align:right">Stok</th><th style="text-align:right">En yakın SKT</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    if (S.l === 'L3') {
+      return '<div class="tiles list">' + MEDS.map((m, i) => { const s = medStatus(m);
+        const big = s.c === 'bad' ? (s.why === 'open' ? 'Açık süre doldu' : 'Geçti ' + my(s.end)) : s.c === 'ok' ? my(s.end) : s.d + ' gün';
+        return '<div class="tile' + (S.sel === i ? ' sel' : '') + '" data-sel="' + i + '"><div class="strip ' + s.c + '"></div><div class="tin"><div class="rn">' + esc(m.name) + '</div><div class="rs">' + esc(m.ingr) + '</div><div class="big ' + s.c + '">' + big + '</div><div class="foot"><span class="mono">' + stockText(m) + '</span>' + (m.use ? '<span class="use">Kullanıyorum</span>' : '') + '</div><div class="rl">' + esc(m.loc) + '</div></div></div>'; }).join('') + '</div>';
+    }
+    return '<div class="list">' + MEDS.map((m, i) => { const s = medStatus(m);
+      return '<div class="row' + (S.sel === i ? ' sel' : '') + '" data-sel="' + i + '"><div style="min-width:0"><div class="rn">' + esc(m.name) + (m.use ? '<span class="use">Kullanıyorum</span>' : '') + '</div><div class="rs">' + esc(m.ingr) + ' · ' + esc(m.form) + ' · ' + m.pack + ' ' + m.unit + '</div></div><div class="rl">' + esc(m.loc) + '</div><div class="rq">' + stockText(m) + '</div><span class="st ' + s.c + '">' + s.text + '</span></div>'; }).join('') + '</div>';
+  }
+  function secInfo(m) {
+    return '<div class="sec"><h3>Bilgi</h3><dl class="kv"><dt>Etkin madde</dt><dd>' + esc(m.ingr) + '</dd><dt>Form</dt><dd>' + esc(m.form) + ' · kutuda ' + m.pack + ' ' + m.unit + '</dd><dt>Kategori</dt><dd>' + esc(m.cat) + '</dd><dt>Konum</dt><dd>' + esc(m.loc) + '</dd><dt>Ruhsat sahibi</dt><dd>' + esc(m.holder || '—') + '</dd><dt>Barkod (GTIN)</dt><dd class="mono">' + esc(m.gtin || 'karekoddan dolacak') + '</dd>' +
+      (m.use ? '<dt>Kullanım</dt><dd>' + esc(m.use.since) + '’den beri · ' + esc(m.use.why) + '</dd>' : '') +
+      (m.rx ? '<dt>Reçete</dt><dd>Dr. (örnek) · Beyaz reçete · 04.06.2026</dd>' : '') + '</dl></div>';
+  }
+  function secLots(m) {
+    return '<div class="sec"><h3>Kutular ve SKT</h3>' + m.lots.map((l) => { const s = lotStatus(l);
+      const meta = l.open ? 'Açılış ' + trDate(l.open.at) + (l.open.days ? ' · açıldıktan sonra ' + l.open.days + ' gün → ' + trDate(addDays(l.open.at, l.open.days)) : '') + ' · kalan ' + l.open.left + ' / ' + m.pack + ' ' + m.unit : l.boxes + ' kapalı kutu';
+      return '<div class="lot"><span class="lt">Lot <span class="mono">' + l.lot + '</span> · SKT <span class="mono">' + my(l.skt) + '</span></span><span class="st ' + s.c + '">' + s.text + '</span><span class="lm">' + meta + '</span>' + (l.open ? '<span class="bar"><i style="width:' + Math.round(100 * l.open.left / m.pack) + '%"></i></span>' : '') + '</div>'; }).join('') +
+      '<div style="display:flex;gap:6px"><span class="gbtn">' + ic('plus') + 'Kutu ekle</span><span class="gbtn">' + ic('box') + 'Kutu aç</span></div></div>';
+  }
+  function secDocs(m) {
+    if (!m.docs) return '<div class="sec"><h3>Prospektüs</h3><div class="hit">TİTCK’de bu ürün için eşleşme bulunamadı. PDF’i buraya sürükleyip bırakabilirsin.</div><div style="margin-top:8px"><span class="gbtn acc">' + ic('search') + 'TİTCK’de tekrar ara</span></div></div>';
+    return '<div class="sec"><h3>Prospektüs</h3>' +
+      '<div class="doc"><span class="ic">KT</span><span class="t">Kullanma talimatı</span><span class="gbtn">Aç</span><span class="m">TİTCK · onay 11.02.2020 · indirildi 26.11.2026 · 4 sayfa</span></div>' +
+      '<div class="doc"><span class="ic">KÜB</span><span class="t">Kısa ürün bilgisi</span><span class="gbtn">Aç</span><span class="m">TİTCK · onay 11.02.2020 · indirildi 26.11.2026 · 9 sayfa</span></div>' +
+      '<div class="hit">“…<mark>uyuşukluk</mark> hali görülürse araç ve makine kullanmayınız…” · KT, s. 3 (arama örneği)</div></div>';
+  }
+  function secHist(m) {
+    const h = m.hist || [['26.11.2026', 'Elle eklendi']];
+    return '<div class="sec"><h3>Geçmiş</h3><div class="tl">' + h.map(([d, t]) => '<div><span class="d">' + d + '</span><span>' + esc(t) + '</span></div>').join('') + '</div></div>';
+  }
+  function detailHTML() {
+    const m = MEDS[S.sel]; const s = medStatus(m);
+    const head = '<div class="dh"><div class="dn">' + esc(m.name) + '</div><div class="ds">' + esc(m.ingr) + ' · ' + esc(m.form) + '</div><div class="dc"><span class="st ' + s.c + '">' + s.text + '</span>' + (m.use ? '<span class="use">' + 'Kullanıyorum · ' + esc(m.use.since) + '</span>' : '') + '</div><div class="dact"><span class="gbtn acc">' + ic('check') + (m.use ? 'Kullanmayı bırak' : 'Kullanıyorum') + '</span><span class="gbtn">' + ic('archive') + 'Attım</span></div></div>';
+    let body;
+    if (S.s === 'S1') {
+      const tabs = [['bilgi', 'Bilgi'], ['kutular', 'Kutular', m.lots.length], ['prospektus', 'Prospektüs', m.docs ? 2 : 0], ['gecmis', 'Geçmiş']];
+      const tb = '<div class="tabs">' + tabs.map(([k, l, n]) => '<button type="button" data-tab="' + k + '" class="' + (S.tab === k ? 'on' : '') + '">' + l + (n != null ? '<span class="n">' + n + '</span>' : '') + '</button>').join('') + '</div>';
+      const content = { bilgi: secInfo, kutular: secLots, prospektus: secDocs, gecmis: secHist }[S.tab](m);
+      body = tb + '<div class="dbody">' + content + '</div>';
+    } else {
+      body = '<div class="dbody" style="border-top:1px solid var(--line)">' + secLots(m) + secInfo(m) + secDocs(m) + secHist(m) + '</div>';
+    }
+    return '<aside class="detail">' + head + body + '<div class="disc">' + ic('info') + 'Kayıt amaçlıdır. Doz önerisi ve etkileşim analizi yapmaz; prospektüsü ve hekimini esas al.</div></aside>';
+  }
+  function statsHTML() {
+    let soon = 0, bad = 0; MEDS.forEach((m) => { const s = medStatus(m); if (s.c === 'bad') bad++; else if (s.c !== 'ok') soon++; });
+    return '<div class="stats"><div class="stat"><span class="v">' + MEDS.length + '</span><span class="l">İlaç</span></div><div class="stat soon"><span class="v">' + soon + '</span><span class="l">90 gün içinde bitiyor</span></div><div class="stat bad"><span class="v">' + bad + '</span><span class="l">Süresi geçmiş</span></div><div class="stat use"><span class="v">' + MEDS.filter((m) => m.use).length + '</span><span class="l">Kullanıyorum</span></div></div>';
+  }
+  function mainHTML() {
+    const head = '<div class="mh"><h1>Dolap</h1><span class="cnt">' + MEDS.length + ' ilaç</span><span class="sp"></span><div class="search">' + ic('search') + '<span>İlaç, etkin madde ya da prospektüste ara…</span><span class="k">Ctrl K</span></div><span class="abtn">' + ic('plus') + 'İlaç ekle</span></div>';
+    return '<section class="main">' + head + (S.y === 'Y3' ? statsHTML() : '') + chipsHTML() + listHTML() + '</section>';
+  }
+  function renderApp() {
+    const p = PALETTES[S.p][S.th], sem = SEM[S.th], f = FONTS[S.f], c = CORNERS[S.k], d = DENS[S.d];
+    const app = document.getElementById('app');
+    const vars = {
+      '--bg': p.bg, '--surface': p.surface, '--surface2': p.surface2, '--line': p.line, '--line-strong': p.lineStrong, '--fg': p.fg, '--muted': p.muted, '--faint': p.faint,
+      '--accent': p.accent, '--accent-fg': p.accentFg, '--accent-soft': p.accentSoft, '--accent-line': p.accentLine,
+      '--nav': p.nav, '--nav-fg': p.navFg, '--nav-muted': p.navMuted, '--nav-active': p.navActive, '--nav-active-fg': p.navActiveFg,
+      '--ok': sem.ok, '--warn': sem.warn, '--soon': sem.soon, '--bad': sem.bad, '--ok-soft': sem.okS, '--warn-soft': sem.warnS, '--soon-soft': sem.soonS, '--bad-soft': sem.badS,
+      '--font-ui': f.ui, '--font-head': f.head, '--font-mono': f.mono,
+      '--r': c.r[0] + 'px', '--r-sm': c.r[1] + 'px', '--r-xs': c.r[2] + 'px',
+      '--fs': d.fs + 'px', '--fs-sm': (d.fs - 1) + 'px', '--fs-md': (d.fs + 1) + 'px', '--fs-lg': (d.fs + 5) + 'px', '--fs-xl': (d.fs + 8) + 'px',
+      '--row-pad': d.row + 'px', '--pad': d.pad + 'px', '--gap': d.gap + 'px'
+    };
+    const style = Object.entries(vars).map(([k, v]) => k + ':' + v).join(';');
+    const rail = '<nav class="rail"><span class="ri on">' + ic('pill') + '</span><span class="ri">' + ic('cal') + '</span><span class="ri">' + ic('doc') + '</span><span class="ri">' + ic('archive') + '</span><span class="sp"></span><span class="ri">' + ic('sliders') + '</span></nav>';
+    const topnav = '<nav class="topnav"><span class="tn on">' + ic('pill') + 'Dolap</span><span class="tn">' + ic('cal') + 'SKT takvimi</span><span class="tn">' + ic('doc') + 'Prospektüsler</span><span class="tn">' + ic('archive') + 'Arşiv</span><span class="sp"></span><span class="tn">' + ic('sliders') + 'Ayarlar</span></nav>';
+    const side = '<nav class="side"><div class="brand">' + ic('pill') + 'Ecza Dolabı</div>' +
+      '<span class="si on">' + ic('pill') + 'Tüm ilaçlar<span class="n">' + MEDS.length + '</span></span><span class="si">' + ic('check') + 'Kullanıyorum<span class="n">2</span></span><span class="si">' + ic('cal') + 'SKT takvimi<span class="n">4</span></span><span class="si">' + ic('doc') + 'Prospektüs arama</span><span class="si">' + ic('archive') + 'Arşiv<span class="n">6</span></span>' +
+      '<div class="sh">Konumlar</div><span class="si">' + ic('pin') + 'Banyo dolabı<span class="n">5</span></span><span class="si lv2">Üst raf<span class="n">3</span></span><span class="si lv2">Alt raf<span class="n">2</span></span><span class="si">' + ic('pin') + 'Mutfak<span class="n">2</span></span><span class="si">' + ic('pin') + 'Yatak odası<span class="n">1</span></span><span class="si">' + ic('pin') + 'Sırt çantası<span class="n">1</span></span>' +
+      '<span style="flex:1"></span><span class="si">' + ic('sliders') + 'Ayarlar</span></nav>';
+    const kcls = S.k === 'K1' ? ' k-sharp' : '';
+    let body;
+    if (S.y === 'Y1') body = rail + mainHTML() + detailHTML();
+    else if (S.y === 'Y2') body = topnav + mainHTML() + detailHTML();
+    else body = side + mainHTML() + detailHTML();
+    app.className = 'app ' + S.y.toLowerCase() + kcls;
+    app.setAttribute('style', style);
+    app.innerHTML = '<div class="tb"><span>Ecza Dolabı</span><span class="wc"><span>–</span><span>▢</span><span>✕</span></span></div><div class="body">' + body + '</div><div class="sample">Örnek veriler · bugün 26.11.2026 kabul edildi</div>';
+  }
+
+  function renderCode() {
+    document.getElementById('code').textContent = [S.p, S.f, S.y, S.l, S.s, S.k, S.d, S.th === 'dark' ? 'koyu' : 'açık'].join(' · ');
+    document.querySelectorAll('#themeSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.th === S.th)));
+  }
+  function fit() {
+    const stage = document.getElementById('stage'), inner = document.getElementById('stageInner');
+    const scale = Math.min(1, stage.clientWidth / 1240);
+    inner.style.transform = 'scale(' + scale + ')';
+    stage.style.height = Math.ceil(762 * scale) + 'px';
+  }
+  function renderAll() { renderControls(); renderApp(); renderCode(); fit(); save(); }
+
+  document.getElementById('controls').addEventListener('click', (e) => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    S[b.dataset.g] = b.dataset.v; renderAll();
+  });
+  document.getElementById('themeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; S.th = b.dataset.th; renderAll();
+  });
+  document.getElementById('envanter').addEventListener('click', () => {
+    Object.assign(S, { p: 'P3', f: 'F-A', y: 'Y1', l: 'L1', s: 'S1', k: 'K2', d: 'D1', th: 'dark' }); renderAll();
+  });
+  document.getElementById('app').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab]'); if (t) { S.tab = t.dataset.tab; renderApp(); save(); return; }
+    const r = e.target.closest('[data-sel]'); if (r) { S.sel = Number(r.dataset.sel); renderApp(); save(); }
+  });
+  document.getElementById('copy').addEventListener('click', () => {
+    const txt = document.getElementById('code').textContent, btn = document.getElementById('copy');
+    const done = () => { btn.textContent = 'Kopyalandı'; setTimeout(() => { btn.textContent = 'Kopyala'; }, 1500); };
+    try {
+      navigator.clipboard.writeText(txt).then(done, () => selectCode());
+    } catch (err) { selectCode(); }
+  });
+  function selectCode() { const r = document.createRange(); r.selectNodeContents(document.getElementById('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('stage')); else window.addEventListener('resize', fit);
+  renderAll();
+})();
+</script>
