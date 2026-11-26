@@ -3,7 +3,8 @@
   "productName": "Ecza Dolabı",
   "version": "0.1.0",
   "description": "Ev ecza dolabı için kişisel masaüstü uygulaması: ilaçlar, SKT takibi, prospektüsler",
-  "author": "Ecza Dolabı",
+  "author": "Huseyin Cengiz",
+  "license": "MIT",
   "private": true,
   "main": "out/main/index.js",
   "scripts": {

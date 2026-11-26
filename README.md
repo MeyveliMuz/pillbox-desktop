@@ -114,4 +114,8 @@ Planned:
 
 ## Data sources
 
-Leaflets are published by TİTCK on its [KÜB/KT portal](https://www.titck.gov.tr/kubkt). The app only downloads leaflets for medicines you add, one at a time, and stores each one locally with its source URL and approval date.
+Leaflets are published by TİTCK on its [KÜB/KT portal](https://www.titck.gov.tr/kubkt). The app only downloads leaflets for medicines you add, one at a time, and stores each one locally with its source URL and approval date. The leaflets themselves are not part of this repository.
+
+## License
+
+[MIT](LICENSE) © 2026 Huseyin Cengiz
